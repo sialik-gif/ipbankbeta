@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPcloud Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #1b5e20;
+            min-height: 100vh;
+            transition: all 0.5s ease;
+            padding: 20px;
+        }
+        
+        body.dark-theme {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #4caf50;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            transition: all 0.5s ease;
+        }
+        
+        body.dark-theme .container {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        .logo {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1b5e20;
+            background: linear-gradient(45deg, #1b5e20, #4caf50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        body.dark-theme .logo {
+            background: linear-gradient(45deg, #4caf50, #81c784);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-btn {
+            padding: 12px 24px;
+            background: rgba(76, 175, 80, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: #1b5e20;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-theme .nav-btn {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            color: white;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.2);
+        }
+        
+        .theme-switcher {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-light-btn {
+            background: #ffffff;
+            color: #ff9800;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .theme-dark-btn {
+            background: #2c3e50;
+            color: #ffeb3b;
+            border: 2px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        .sidebar {
+            background: rgba(76, 175, 80, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        body.dark-theme .sidebar {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .user-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1b5e20;
+            margin-bottom: 5px;
+        }
+        
+        body.dark-theme .user-name {
+            color: #4caf50;
+        }
+        
+        .user-email {
+            color: #388e3c;
+            margin-bottom: 20px;
+        }
+        
+        body.dark-theme .user-email {
+            color: #81c784;
+        }
+        
+        .balance-card {
+            background: linear-gradient(45deg, #ffffff, #f5f5f5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        body.dark-theme .balance-card {
+            background: linear-gradient(45deg, #2c2c2c, #3c3c3c);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .balance-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        body.dark-theme .balance-label {
+            color: #ccc;
+        }
+        
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 800;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        
+        body.dark-theme .balance-amount {
+            color: #4caf50;
+        }
+        
+        .card-number {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            letter-spacing: 1px;
+        }
+        
+        body.dark-theme .card-number {
+            color: #fff;
+        }
+        
+        .card-system {
+            color: #ff6b6b;
+            font-weight: 800;
+            margin-top: 10px;
+        }
+        
+        .settings-form {
+            margin-top: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #1b5e20;
+            font-weight: 500;
+        }
+        
+        body.dark-theme .input-group label {
+            color: #4caf50;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            color: #1b5e20;
+            font-size: 16px;
+        }
+        
+        body.dark-theme .input-group input {
+            background: rgba(40, 40, 40, 0.9);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+            color: #4caf50;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            color: white;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+        }
+        
+        body.dark-theme .btn-primary {
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.5);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(200, 230, 201, 0.9);
+            color: #1b5e20;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        body.dark-theme .btn-secondary {
+            background: rgba(40, 40, 40, 0.9);
+            color: #81c784;
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .btn-logout {
+            background: linear-gradient(45deg, #e53935, #c62828);
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .main-content {
+            background: rgba(76, 175, 80, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        body.dark-theme .main-content {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .section-title {
+            font-size: 28px;
+            color: #1b5e20;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+        
+        body.dark-theme .section-title {
+            color: #4caf50;
+        }
+        
+        .ire-bonus {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(255, 152, 0, 0.3);
+        }
+        
+        .ire-bonus h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .bonus-amount {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+        
+        .bonus-timer {
+            font-size: 18px;
+            margin-top: 15px;
+            opacity: 0.9;
+        }
+        
+        .transactions-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .transaction-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        body.dark-theme .transaction-info h4 {
+            color: #fff;
+        }
+        
+        .transaction-date {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        body.dark-theme .transaction-date {
+            color: #ccc;
+        }
+        
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .amount-positive {
+            color: #2e7d32;
+        }
+        
+        .amount-negative {
+            color: #c62828;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+        }
+        
+        body.dark-theme .notification {
+            background: rgba(30, 30, 30, 0.95);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .notification-success {
+            border-color: #4caf50;
+        }
+        
+        .notification-error {
+            border-color: #f44336;
+        }
+        
+        .notification h4 {
+            margin-bottom: 10px;
+        }
+        
+        .auth-form {
+            max-width: 400px;
+            margin: 100px auto;
+            text-align: center;
+        }
+        
+        .auth-form h2 {
+            margin-bottom: 30px;
+            color: #1b5e20;
+        }
+        
+        body.dark-theme .auth-form h2 {
+            color: #4caf50;
+        }
+        
+        .auth-form input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+        }
+        
+        body.dark-theme .auth-form input {
+            background: rgba(40, 40, 40, 0.9);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+            color: #4caf50;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .auth-buttons .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="appContainer">
+        <!-- Контент будет загружен через JS -->
+    </div>
+
+    <div class="notification" id="notification">
+        <h4 id="notificationTitle"></h4>
+        <p id="notificationMessage"></p>
+    </div>
+
+    <script>
+        class IPcloudBankApp {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('ipcloud_users') || '{}');
+                this.currentUser = JSON.parse(localStorage.getItem('ipcloud_current_user') || 'null');
+                this.transactions = JSON.parse(localStorage.getItem('ipcloud_transactions') || '[]');
+                this.ireBonusTime = JSON.parse(localStorage.getItem('ipcloud_ire_bonus_time') || '0');
+                this.currentSection = 'dashboard';
+            }
+            
+            initialize() {
+                this.render();
+                this.applyTheme();
+            }
+            
+            registerUser(email, password, name) {
+                if (this.users[email]) {
+                    return { success: false, message: 'Пользователь уже существует' };
+                }
+                
+                if (password.length !== 5 || !/^\d+$/.test(password)) {
+                    return { success: false, message: 'Пароль должен быть 5 цифр' };
+                }
+                
+                const cardNumber = this.generateCardNumber();
+                const user = {
+                    email,
+                    password,
+                    name,
+                    balance: 5000,
+                    cardNumber,
+                    theme: 'light',
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.users[email] = user;
+                this.currentUser = user;
+                this.saveData();
+                
+                return { success: true, user };
+            }
+            
+            loginUser(email, password) {
+                const user = this.users[email];
+                if (!user || user.password !== password) {
+                    return { success: false, message: 'Неверная почта или пароль' };
+                }
+                
+                this.currentUser = user;
+                this.saveData();
+                return { success: true, user };
+            }
+            
+            logout() {
+                this.currentUser = null;
+                this.saveData();
+                this.render();
+            }
+            
+            updateUser(data) {
+                if (!this.currentUser) return { success: false };
+                
+                Object.assign(this.currentUser, data);
+                this.users[this.currentUser.email] = this.currentUser;
+                this.saveData();
+                
+                return { success: true, user: this.currentUser };
+            }
+            
+            getIreBonus() {
+                if (!this.currentUser) return { success: false, message: 'Не авторизован' };
+                
+                const now = Date.now();
+                const timeSinceLastBonus = now - this.ireBonusTime;
+                
+                if (timeSinceLastBonus < 10 * 60 * 1000) {
+                    const minutesLeft = Math.ceil((10 * 60 * 1000 - timeSinceLastBonus) / (60 * 1000));
+                    return { 
+                        success: false, 
+                        message: `Следующий бонус через ${minutesLeft} мин.` 
+                    };
+                }
+                
+                this.currentUser.balance += 1500;
+                this.users[this.currentUser.email] = this.currentUser;
+                this.ireBonusTime = now;
+                
+                const transaction = {
+                    id: Date.now(),
+                    type: 'bonus',
+                    amount: 1500,
+                    description: 'Бонус IRE',
+                    date: new Date().toISOString(),
+                    balanceAfter: this.currentUser.balance
+                };
+                
+                this.transactions.push(transaction);
+                
+                this.saveData();
+                localStorage.setItem('ipcloud_ire_bonus_time', this.ireBonusTime);
+                
+                return { 
+                    success: true, 
+                    balance: this.currentUser.balance,
+                    transaction 
+                };
+            }
+            
+            generateCardNumber() {
+                const prefix = '2200';
+                let number = prefix;
+                for (let i = 0; i < 12; i++) {
+                    number += Math.floor(Math.random() * 10);
+                }
+                return number.replace(/(.{4})/g, '$1 ').trim();
+            }
+            
+            saveData() {
+                localStorage.setItem('ipcloud_users', JSON.stringify(this.users));
+                localStorage.setItem('ipcloud_current_user', JSON.stringify(this.currentUser));
+                localStorage.setItem('ipcloud_transactions', JSON.stringify(this.transactions));
+            }
+            
+            getTransactions(limit = 20) {
+                return this.transactions.slice(-limit).reverse();
+            }
+            
+            switchTheme(theme) {
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                
+                if (this.currentUser) {
+                    this.updateUser({ theme });
+                }
+            }
+            
+            applyTheme() {
+                if (this.currentUser && this.currentUser.theme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                }
+            }
+            
+            showNotification(title, message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.className = `notification notification-${type}`;
+                notification.querySelector('#notificationTitle').textContent = title;
+                notification.querySelector('#notificationMessage').textContent = message;
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+            
+            render() {
+                const container = document.getElementById('appContainer');
+                
+                if (!this.currentUser) {
+                    container.innerHTML = this.renderAuthForm();
+                    this.setupAuthEvents();
+                    return;
+                }
+                
+                container.innerHTML = this.renderDashboard();
+                this.setupDashboardEvents();
+            }
+            
+            renderAuthForm() {
+                return `
+                    <div class="auth-form">
+                        <h2>IPcloud Bank</h2>
+                        <input type="text" id="authName" placeholder="Имя (только для регистрации)">
+                        <input type="email" id="authEmail" placeholder="Email">
+                        <input type="password" id="authPassword" placeholder="Пароль (5 цифр)" maxlength="5">
+                        <div class="auth-buttons">
+                            <button class="btn btn-primary" id="loginBtn">Войти</button>
+                            <button class="btn btn-secondary" id="registerBtn">Регистрация</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            renderDashboard() {
+                const timeSinceLastBonus = Date.now() - this.ireBonusTime;
+                const minutesUntilBonus = Math.max(0, 10 - Math.floor(timeSinceLastBonus / (60 * 1000)));
+                
+                return `
+                    <div class="header">
+                        <div class="logo">IPcloud Bank</div>
+                        <div class="nav">
+                            <button class="nav-btn ${this.currentSection === 'dashboard' ? 'active' : ''}" data-section="dashboard">Главная</button>
+                            <button class="nav-btn ${this.currentSection === 'transactions' ? 'active' : ''}" data-section="transactions">Операции</button>
+                            <button class="nav-btn ${this.currentSection === 'settings' ? 'active' : ''}" data-section="settings">Настройки</button>
+                        </div>
+                        <div class="theme-switcher">
+                            <button class="theme-btn theme-light-btn" data-theme="light">☀️</button>
+                            <button class="theme-btn theme-dark-btn" data-theme="dark">🌙</button>
+                        </div>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="sidebar">
+                            <div class="user-info">
+                                <div class="user-avatar">${this.currentUser.name.charAt(0).toUpperCase()}</div>
+                                <div class="user-name">${this.currentUser.name}</div>
+                                <div class="user-email">${this.currentUser.email}</div>
+                            </div>
+                            
+                            <div class="balance-card">
+                                <div class="balance-label">Баланс</div>
+                                <div class="balance-amount">${this.currentUser.balance.toLocaleString()} ₽</div>
+                                <div class="card-number">${this.currentUser.cardNumber}</div>
+                                <div class="card-system">Платежная система: MIR</div>
+                            </div>
+                            
+                            <button class="btn btn-logout" id="logoutBtn">Выйти</button>
+                        </div>
+                        
+                        <div class="main-content">
+                            ${this.renderCurrentSection()}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            renderCurrentSection() {
+                switch(this.currentSection) {
+                    case 'dashboard':
+                        return this.renderDashboardSection();
+                    case 'transactions':
+                        return this.renderTransactionsSection();
+                    case 'settings':
+                        return this.renderSettingsSection();
+                    default:
+                        return this.renderDashboardSection();
+                }
+            }
+            
+            renderDashboardSection() {
+                const timeSinceLastBonus = Date.now() - this.ireBonusTime;
+                const minutesUntilBonus = Math.max(0, 10 - Math.floor(timeSinceLastBonus / (60 * 1000)));
+                const canClaimBonus = minutesUntilBonus === 0;
+                
+                return `
+                    <h2 class="section-title">Главная панель</h2>
+                    
+                    <div class="ire-bonus">
+                        <h3>IRE Бонус</h3>
+                        <div class="bonus-amount">1 500 ₽</div>
+                        <p>Получайте бонус каждые 10 минут</p>
+                        <button class="btn btn-primary" id="claimBonusBtn" ${!canClaimBonus ? 'disabled' : ''}>
+                            ${canClaimBonus ? 'Забрать бонус' : `Доступно через ${minutesUntilBonus} мин.`}
+                        </button>
+                        <div class="bonus-timer">${canClaimBonus ? 'Бонус доступен!' : `Ожидание: ${minutesUntilBonus} мин.`}</div>
+                    </div>
+                    
+                    <div>
+                        <h3>Быстрые действия</h3>
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn btn-secondary" id="simulatePaymentBtn">Имитация оплаты</button>
+                            <button class="btn btn-secondary" id="viewCardBtn">Посмотреть карту</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            renderTransactionsSection() {
+                const transactions = this.getTransactions(20);
+                
+                let transactionsHtml = '<h2 class="section-title">История операций</h2>';
+                
+                if (transactions.length === 0) {
+                    transactionsHtml += '<p style="text-align: center; color: #666; padding: 40px;">Нет операций</p>';
+                } else {
+                    transactionsHtml += '<div class="transactions-list">';
+                    
+                    transactions.forEach(t => {
+                        const date = new Date(t.date);
+                        const sign = t.amount > 0 ? '+' : '';
+                        const amountClass = t.amount > 0 ? 'amount-positive' : 'amount-negative';
+                        
+                        transactionsHtml += `
+                            <div class="transaction-item">
+                                <div class="transaction-info">
+                                    <h4>${t.description}</h4>
+                                    <div class="transaction-date">
+                                        ${date.toLocaleDateString()} ${date.toLocaleTimeString()}
+                                    </div>
+                                </div>
+                                <div class="transaction-amount ${amountClass}">
+                                    ${sign}${t.amount.toLocaleString()} ₽
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    transactionsHtml += '</div>';
+                }
+                
+                return transactionsHtml;
+            }
+            
+            renderSettingsSection() {
+                return `
+                    <h2 class="section-title">Настройки профиля</h2>
+                    
+                    <form id="settingsForm" style="max-width: 500px;">
+                        <div class="input-group">
+                            <label>Имя</label>
+                            <input type="text" id="settingsName" value="${this.currentUser.name}">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Email</label>
+                            <input type="email" id="settingsEmail" value="${this.currentUser.email}" readonly>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Номер карты</label>
+                            <input type="text" value="${this.currentUser.cardNumber}" readonly>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Новый пароль (5 цифр)</label>
+                            <input type="password" id="settingsPassword" placeholder="Оставьте пустым, чтобы не менять" maxlength="5">
+                        </div>
+                        
+                        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Сохранить изменения</button>
+                    </form>
+                `;
+            }
+            
+            setupAuthEvents() {
+                document.getElementById('loginBtn')?.addEventListener('click', () => {
+                    const email = document.getElementById('authEmail').value;
+                    const password = document.getElementById('authPassword').value;
+                    
+                    if (!email || !password) {
+                        this.showNotification('Ошибка', 'Заполните все поля', 'error');
+                        return;
+                    }
+                    
+                    const result = this.loginUser(email, password);
+                    if (result.success) {
+                        this.applyTheme();
+                        this.render();
+                    } else {
+                        this.showNotification('Ошибка', result.message, 'error');
+                    }
+                });
+                
+                document.getElementById('registerBtn')?.addEventListener('click', () => {
+                    const name = document.getElementById('authName').value;
+                    const email = document.getElementById('authEmail').value;
+                    const password = document.getElementById('authPassword').value;
+                    
+                    if (!name || !email || !password) {
+                        this.showNotification('Ошибка', 'Заполните все поля', 'error');
+                        return;
+                    }
+                    
+                    const result = this.registerUser(email, password, name);
+                    if (result.success) {
+                        this.applyTheme();
+                        this.render();
+                    } else {
+                        this.showNotification('Ошибка', result.message, 'error');
+                    }
+                });
+            }
+            
+            setupDashboardEvents() {
+                // Переключение секций
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.currentSection = btn.dataset.section;
+                        this.render();
+                    });
+                });
+                
+                // Переключение темы
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.switchTheme(btn.dataset.theme);
+                        this.render();
+                    });
+                });
+                
+                // Выход
+                document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                    this.logout();
+                });
+                
+                // Забрать бонус IRE
+                document.getElementById('claimBonusBtn')?.addEventListener('click', () => {
+                    const result = this.getIreBonus();
+                    if (result.success) {
+                        this.showNotification('Успешно', `Бонус 1 500 ₽ получен!\nНовый баланс: ${result.balance.toLocaleString()} ₽`);
+                        this.render();
+                    } else {
+                        this.showNotification('Информация', result.message);
+                    }
+                });
+                
+                // Сохранить настройки
+                document.getElementById('saveSettingsBtn')?.addEventListener('click', () => {
+                    const name = document.getElementById('settingsName').value;
+                    const password = document.getElementById('settingsPassword').value;
+                    
+                    const data = { name };
+                    if (password && password.length === 5 && /^\d+$/.test(password)) {
+                        data.password = password;
+                    }
+                    
+                    const result = this.updateUser(data);
+                    if (result.success) {
+                        this.showNotification('Успешно', 'Настройки сохранены');
+                        this.render();
+                    }
+                });
+                
+                // Имитация оплаты
+                document.getElementById('simulatePaymentBtn')?.addEventListener('click', () => {
+                    const amount = Math.floor(Math.random() * 1000) + 100;
+                    if (this.currentUser.balance >= amount) {
+                        this.currentUser.balance -= amount;
+                        this.users[this.currentUser.email] = this.currentUser;
+                        
+                        const transaction = {
+                            id: Date.now(),
+                            type: 'payment',
+                            amount: -amount,
+                            description: 'Тестовая оплата',
+                            date: new Date().toISOString(),
+                            balanceAfter: this.currentUser.balance
+                        };
+                        
+                        this.transactions.push(transaction);
+                        this.saveData();
+                        
+                        this.showNotification('Оплата', `Списано: ${amount} ₽\nБаланс: ${this.currentUser.balance.toLocaleString()} ₽`);
+                        this.render();
+                    } else {
+                        this.showNotification('Ошибка', 'Недостаточно средств', 'error');
+                    }
+                });
+            }
+        }
+
+        const app = new IPcloudBankApp();
+        app.initialize();
+        
+        // Обновление таймера бонуса каждую минуту
+        setInterval(() => {
+            if (app.currentUser) {
+                const claimBtn = document.getElementById('claimBonusBtn');
+                if (claimBtn) {
+                    const timeSinceLastBonus = Date.now() - app.ireBonusTime;
+                    const minutesUntilBonus = Math.max(0, 10 - Math.floor(timeSinceLastBonus / (60 * 1000)));
+                    const canClaimBonus = minutesUntilBonus === 0;
+                    
+                    claimBtn.disabled = !canClaimBonus;
+                    claimBtn.textContent = canClaimBonus ? 'Забрать бонус' : `Доступно через ${minutesUntilBonus} мин.`;
+                    
+                    const timerElement = claimBtn.nextElementSibling;
+                    if (timerElement && timerElement.classList.contains('bonus-timer')) {
+                        timerElement.textContent = canClaimBonus ? 'Бонус доступен!' : `Ожидание: ${minutesUntilBonus} мин.`;
+                    }
+                }
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
